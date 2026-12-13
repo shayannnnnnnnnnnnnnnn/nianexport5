@@ -53,7 +53,6 @@ namespace NianExport
             flow.WrapContents = false;
             flow.AutoScroll = true;
             flow.Padding = new Padding(28, 18, 12, 18);
-            flow.AutoScrollMargin = new Size(0, 30);
             flow.BackColor = Color.White;
 
             Controls.Add(flow);
@@ -93,17 +92,17 @@ namespace NianExport
                     "SOLIDWORKS خود شما هیچ‌وقت لمس، مخفی یا بسته نمی‌شود.");
 
             AddHeading("پیش‌نیازها");
-            AddText("Windows 10 یا 11 (64 بیتی)");
-            AddText("SOLIDWORKS 2018 یا جدیدتر، نصب‌شده و دارای لایسنس");
-            AddText("چاپگر «Microsoft Print To PDF» (برای خروجی PDF)");
-            AddText("نصب Microsoft Excel لازم نیست. فایل‌های xlsx مستقیماً ساخته می‌شوند.");
+            AddText("• Windows 10 یا 11 (64 بیتی)");
+            AddText("• SOLIDWORKS 2018 یا جدیدتر، نصب‌شده و دارای لایسنس");
+            AddText("• چاپگر «Microsoft Print To PDF» (برای خروجی PDF)");
+            AddText("• نصب Microsoft Excel لازم نیست. فایل‌های xlsx مستقیماً ساخته می‌شوند.");
 
             AddHeading("قوانین نام‌گذاری Sample");
             AddText("فایل خروجی برای DWG و PDF یکسان و بر اساس روتین زیر نام‌گذاری می‌شود:");
-            AddText("ضخامت", gap: 0);
-            AddText("جنس", gap: 0);
-            AddText("نام فایل", gap: 0);
-            AddText("وزن");
+            AddText("• ضخامت", gap: 0);
+            AddText("• جنس", gap: 0);
+            AddText("• نام فایل", gap: 0);
+            AddText("• وزن");
             AddText("در این روش خروجی قطعات Sheet Metal، در پوشه‌های جداگانه بر اساس ضخامت ورق استفاده‌شده و خروجی نقشه‌های مونتاژی در پوشه‌ای به نام Layout ذخیره خواهد شد. " +
                     "فایل‌هایی که دارای مشخصات کامل و مورد نیاز برنامه نباشند به پوشه‌ای به نام Others منتقل خواهند شد.");
 
@@ -113,10 +112,6 @@ namespace NianExport
             AddText("نتیجه هر مرحله در یک پیام خلاصه نمایش داده می‌شود. جزئیات کامل در گزارش Excel و Log است.", top: 12);
             AddText("نکته: استفاده از خروجی‌های این برنامه منوط به تکمیل بودن مشخصه‌های مورد نیاز در تب Custom از پنجره Summary Information می‌باشد. " +
                     "این پنجره از مسیر File > Properties در دسترس خواهد بود.", color: NoteColor, style: FontStyle.Bold);
-
-            // Empty space at the end: the scroll area of a FlowLayoutPanel does not count the last control's
-            // bottom margin, which cut off the last sentence. This keeps all of it reachable.
-            flow.Controls.Add(new Panel { Width = 10, Height = 70, Margin = new Padding(0) });
         }
 
         private void AddHeading(string text)
