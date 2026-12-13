@@ -53,6 +53,7 @@ namespace NianExport
             flow.WrapContents = false;
             flow.AutoScroll = true;
             flow.Padding = new Padding(28, 18, 12, 18);
+            flow.AutoScrollMargin = new Size(0, 30);
             flow.BackColor = Color.White;
 
             Controls.Add(flow);
@@ -112,6 +113,10 @@ namespace NianExport
             AddText("نتیجه هر مرحله در یک پیام خلاصه نمایش داده می‌شود. جزئیات کامل در گزارش Excel و Log است.", top: 12);
             AddText("نکته: استفاده از خروجی‌های این برنامه منوط به تکمیل بودن مشخصه‌های مورد نیاز در تب Custom از پنجره Summary Information می‌باشد. " +
                     "این پنجره از مسیر File > Properties در دسترس خواهد بود.", color: NoteColor, style: FontStyle.Bold);
+
+            // Empty space at the end: the scroll area of a FlowLayoutPanel does not count the last control's
+            // bottom margin, which cut off the last sentence. This keeps all of it reachable.
+            flow.Controls.Add(new Panel { Width = 10, Height = 70, Margin = new Padding(0) });
         }
 
         private void AddHeading(string text)
