@@ -235,7 +235,11 @@ namespace NianExport
             if (!IsBlank(material)) Add("[" + SafeName(material) + "]");
             if (!IsBlank(drawingName)) Add(SafeName(drawingName));
             if (!IsBlank(weight)) Add("[" + SafeName(weight) + "]");
-            return CleanFileStem(result);
+            // The Drawing's own name is kept exactly as it is. CleanFileStem used to be applied here: it removed
+            // leading/trailing "-" and merged "--", so "a-", "-a" and "a--" got the same output name as "a" and
+            // were skipped as an "output name conflict". Sample names are built from "[..]" parts and the name
+            // joined with spaces, so there is no generated hyphen to clean up.
+            return result.Length == 0 ? "Unnamed" : result;
         }
 
         public static string Now() => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
