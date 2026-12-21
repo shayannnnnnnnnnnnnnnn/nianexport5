@@ -152,28 +152,42 @@ namespace NianExport
                 y += 22;
             }
 
-            void Option(Control row, string text, string hint, string tip)
+            // Each radio group lives in its own container, so the naming method and
+            // the input source are independent selections (WinForms groups radios by parent).
+            void Option(Control host, int localY, Control row, string text, string hint, string tip)
             {
                 row.Text = text;
                 if (row is ModernCheck check) check.Hint = hint;
                 else if (row is ModernRadio radio) radio.Hint = hint;
-                row.SetBounds(0, y, innerW, 42);
-                panOptions.Controls.Add(row);
+                row.SetBounds(0, localY, innerW, 42);
+                host.Controls.Add(row);
                 tips.SetToolTip(row, tip);
-                y += 46;
+            }
+
+            Panel Group(int rows)
+            {
+                var g = new Panel { BackColor = Ui.Surface };
+                int h = rows * 46 - 4;
+                g.SetBounds(0, y, innerW, h);
+                panOptions.Controls.Add(g);
+                y += rows * 46;
+                return g;
             }
 
             Section("OUTPUT FORMAT");
-            Option(chkDwg, "DWG", "SLDPRT / SLDDRW", "DWG files (AutoCAD 2007 format) from Parts and Drawings");
-            Option(chkPdf, "PDF", "SLDDRW drawings", "PDF files from Drawings (uses the Microsoft Print To PDF printer)");
+            var gFormat = Group(2);
+            Option(gFormat, 0, chkDwg, "DWG", "SLDPRT / SLDDRW", "DWG files (AutoCAD 2007 format) from Parts and Drawings");
+            Option(gFormat, 46, chkPdf, "PDF", "SLDDRW drawings", "PDF files from Drawings (uses the Microsoft Print To PDF printer)");
             y += 10;
             Section("NAMING METHOD");
-            Option(optSample, "Sample naming", "Thickness, material, name, weight", "Sample names and folders by thickness");
-            Option(optProduction, "Production naming", "Doc Number and Revision", "Production names from the Drawing's Doc Number and Revision");
+            var gNaming = Group(2);
+            Option(gNaming, 0, optSample, "Sample naming", "Thickness, material, name, weight", "Sample names and folders by thickness");
+            Option(gNaming, 46, optProduction, "Production naming", "Doc Number and Revision", "Production names from the Drawing's Doc Number and Revision");
             y += 10;
             Section("INPUT SOURCE");
-            Option(optFolder, "Select folder", "All files in one folder", "Process all files in one folder");
-            Option(optFiles, "Select files", "Pick individual files", "Pick individual files to process");
+            var gSource = Group(2);
+            Option(gSource, 0, optFolder, "Select folder", "All files in one folder", "Process all files in one folder");
+            Option(gSource, 46, optFiles, "Select files", "Pick individual files", "Pick individual files to process");
 
             // Bottom action buttons
             var panActions = new Panel { Dock = DockStyle.Bottom, Height = 100, BackColor = Ui.Surface };
