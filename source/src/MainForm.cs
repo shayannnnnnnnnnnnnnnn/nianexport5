@@ -15,43 +15,36 @@ namespace NianExport
     /// </summary>
     internal sealed class MainForm : Form, IRunMonitor
     {
-        private static readonly Color PrimaryBlue = Color.FromArgb(15, 98, 254);
-        private static readonly Color DarkSidebar = Color.FromArgb(24, 28, 36);
-        private static readonly Color SidebarText = Color.FromArgb(226, 232, 240);
-        private static readonly Color CardBg = Color.FromArgb(244, 246, 249);
-        private static readonly Color SuccessGreen = Color.FromArgb(22, 163, 74);
-        private static readonly Color DangerRed = Color.FromArgb(220, 38, 38);
-        private static readonly Color SkipAmber = Color.FromArgb(217, 119, 6);
-
         // Sidebar controls
-        private readonly Panel panSidebar = new Panel();
-        private readonly CheckBox chkDwg = new CheckBox();
-        private readonly CheckBox chkPdf = new CheckBox();
-        private readonly RadioButton optSample = new RadioButton();
-        private readonly RadioButton optProduction = new RadioButton();
-        private readonly RadioButton optFolder = new RadioButton();
-        private readonly RadioButton optFiles = new RadioButton();
-        private readonly Button btnStart = new Button();
-        private readonly Button btnCancel = new Button();
-        private readonly Button btnHelp = new Button();
+        private readonly SidebarPanel panSidebar = new SidebarPanel();
+        private readonly ModernCheck chkDwg = new ModernCheck();
+        private readonly ModernCheck chkPdf = new ModernCheck();
+        private readonly ModernRadio optSample = new ModernRadio();
+        private readonly ModernRadio optProduction = new ModernRadio();
+        private readonly ModernRadio optFolder = new ModernRadio();
+        private readonly ModernRadio optFiles = new ModernRadio();
+        private readonly ModernButton btnStart = new ModernButton();
+        private readonly ModernButton btnCancel = new ModernButton();
+        private readonly ModernButton btnHelp = new ModernButton();
         private HelpForm helpForm;
 
         // Dashboard metric cards
-        private readonly Label lblValTotal = new Label();
-        private readonly Label lblValSuccess = new Label();
-        private readonly Label lblValFailed = new Label();
-        private readonly Label lblValSkipped = new Label();
+        private readonly MetricLabel lblValTotal = new MetricLabel();
+        private readonly MetricLabel lblValSuccess = new MetricLabel();
+        private readonly MetricLabel lblValFailed = new MetricLabel();
+        private readonly MetricLabel lblValSkipped = new MetricLabel();
 
         // Progress & activity log
         private readonly Label lblStage = new Label();
         private readonly Label lblCurrent = new Label();
-        private readonly ProgressBar progress = new ProgressBar();
-        private readonly ListBox history = new ListBox();
+        private readonly ModernProgressBar progress = new ModernProgressBar();
+        private readonly ActivityLog history = new ActivityLog();
+        private readonly Label lblEmpty = new Label();
 
         // Footer quick actions
-        private readonly Button btnOpenOutput = new Button();
-        private readonly Button btnOpenReport = new Button();
-        private readonly Button btnOpenLog = new Button();
+        private readonly ModernButton btnOpenOutput = new ModernButton();
+        private readonly ModernButton btnOpenReport = new ModernButton();
+        private readonly ModernButton btnOpenLog = new ModernButton();
 
         private volatile bool cancelRequested;
         private bool running;
@@ -70,10 +63,11 @@ namespace NianExport
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96F, 96F);
             Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
-            BackColor = Color.White;
+            BackColor = Ui.Window;
+            DoubleBuffered = true;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(1020, 660);
-            MinimumSize = new Size(920, 600);
+            ClientSize = new Size(1100, 680);
+            MinimumSize = new Size(1000, 690);
             Icon = AppIcon.Load();
 
             InitializeLayout();
@@ -82,222 +76,224 @@ namespace NianExport
 
         private void InitializeLayout()
         {
-            // ================= 1. LEFT SIDEBAR =================
+            const int innerW = 259;
+            var tips = new ToolTip { InitialDelay = 350, ReshowDelay = 150, AutoPopDelay = 9000 };
+
+            // ================= 1. SIDEBAR =================
             panSidebar.Dock = DockStyle.Left;
-            panSidebar.Width = 270;
-            panSidebar.BackColor = DarkSidebar;
-            panSidebar.Padding = new Padding(16);
+            panSidebar.Width = 300;
+            panSidebar.BackColor = Ui.Surface;
+            panSidebar.Padding = new Padding(20, 22, 20, 20);
 
-            var lblTitle = new Label
+            var panOptions = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Surface };
+            int y = 0;
+
+            // Brand
+            var logo = new PictureBox { SizeMode = PictureBoxSizeMode.Zoom, BackColor = Ui.Surface };
+            logo.SetBounds(0, 0, 42, 42);
+            try { using (var icon = new Icon(AppIcon.Load(), 64, 64)) logo.Image = icon.ToBitmap(); }
+            catch { /* the title below is enough */ }
+            var lblBrand = new Label
             {
-                Text = "NIAN EXPORT",
-                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
-                ForeColor = Color.White,
-                Dock = DockStyle.Top,
-                Height = 30
+                Text = "Nian Export",
+                Font = new Font("Segoe UI Semibold", 15F),
+                ForeColor = Ui.Ink,
+                BackColor = Ui.Surface,
+                AutoSize = false,
+                UseMnemonic = false
             };
+            lblBrand.SetBounds(52, 1, 205, 26);
+            var lblBrandSub = new Label
+            {
+                Text = "SOLIDWORKS DWG & PDF exporter",
+                Font = new Font("Segoe UI", 8.25F),
+                ForeColor = Ui.Muted,
+                BackColor = Ui.Surface,
+                AutoSize = false,
+                UseMnemonic = false
+            };
+            lblBrandSub.SetBounds(53, 27, 205, 16);
+            panOptions.Controls.AddRange(new Control[] { logo, lblBrand, lblBrandSub });
+            y = 58;
 
-            var lblHint = new Label
+            // Info note
+            var note = new CardPanel
+            {
+                Fill = Ui.BlueSoft,
+                Line = Ui.BlueLine,
+                Radius = 10,
+                Padding = new Padding(12, 7, 10, 6)
+            };
+            note.SetBounds(0, y, innerW, 48);
+            note.Controls.Add(new Label
             {
                 Text = "Uses its own hidden SOLIDWORKS. Your open SOLIDWORKS is not touched.",
-                Font = new Font("Segoe UI", 8F),
-                ForeColor = Color.FromArgb(148, 163, 184),
-                Dock = DockStyle.Top,
-                Height = 34
-            };
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 8.25F),
+                ForeColor = Color.FromArgb(30, 64, 175),
+                UseMnemonic = false
+            });
+            panOptions.Controls.Add(note);
+            y += 48 + 20;
 
-            // Group 1: Output Format
-            var panFormat = CreateGroupPanel(82);
-            AddGroupTitle(panFormat, "OUTPUT FORMAT");
-            chkDwg.Text = "DWG (SLDPRT / SLDDRW)";
-            chkDwg.ForeColor = SidebarText;
-            chkDwg.SetBounds(8, 22, 220, 22);
-            chkPdf.Text = "PDF (SLDDRW Drawings)";
-            chkPdf.ForeColor = SidebarText;
-            chkPdf.SetBounds(8, 48, 220, 22);
-            panFormat.Controls.AddRange(new Control[] { chkDwg, chkPdf });
-
-            // Group 2: Naming Method (Separate container)
-            var panNaming = CreateGroupPanel(82);
-            AddGroupTitle(panNaming, "NAMING METHOD");
-            optSample.Text = "Sample Naming";
-            optSample.ForeColor = SidebarText;
-            optSample.SetBounds(8, 22, 220, 22);
-            optProduction.Text = "Production Naming";
-            optProduction.ForeColor = SidebarText;
-            optProduction.SetBounds(8, 48, 220, 22);
-            panNaming.Controls.AddRange(new Control[] { optSample, optProduction });
-
-            // Group 3: Input Source (Separate container)
-            var panSource = CreateGroupPanel(82);
-            AddGroupTitle(panSource, "INPUT SOURCE");
-            optFolder.Text = "Select Folder";
-            optFolder.ForeColor = SidebarText;
-            optFolder.SetBounds(8, 22, 220, 22);
-            optFiles.Text = "Select Files";
-            optFiles.ForeColor = SidebarText;
-            optFiles.SetBounds(8, 48, 220, 22);
-            panSource.Controls.AddRange(new Control[] { optFolder, optFiles });
-
-            // Bottom Action Buttons
-            var panActions = new Panel
+            void Section(string title)
             {
-                Dock = DockStyle.Bottom,
-                Height = 138,
-                BackColor = DarkSidebar
-            };
+                var l = new Label
+                {
+                    Text = title,
+                    AutoSize = false,
+                    UseMnemonic = false,
+                    ForeColor = Ui.Muted,
+                    BackColor = Ui.Surface,
+                    Font = new Font("Segoe UI", 7.5F, FontStyle.Bold)
+                };
+                l.SetBounds(2, y, innerW, 16);
+                panOptions.Controls.Add(l);
+                y += 22;
+            }
 
+            void Option(Control row, string text, string hint, string tip)
+            {
+                row.Text = text;
+                if (row is ModernCheck check) check.Hint = hint;
+                else if (row is ModernRadio radio) radio.Hint = hint;
+                row.SetBounds(0, y, innerW, 42);
+                panOptions.Controls.Add(row);
+                tips.SetToolTip(row, tip);
+                y += 46;
+            }
+
+            Section("OUTPUT FORMAT");
+            Option(chkDwg, "DWG", "SLDPRT / SLDDRW", "DWG files (AutoCAD 2007 format) from Parts and Drawings");
+            Option(chkPdf, "PDF", "SLDDRW drawings", "PDF files from Drawings (uses the Microsoft Print To PDF printer)");
+            y += 10;
+            Section("NAMING METHOD");
+            Option(optSample, "Sample naming", "Thickness, material, name, weight", "Sample names and folders by thickness");
+            Option(optProduction, "Production naming", "Doc Number and Revision", "Production names from the Drawing's Doc Number and Revision");
+            y += 10;
+            Section("INPUT SOURCE");
+            Option(optFolder, "Select folder", "All files in one folder", "Process all files in one folder");
+            Option(optFiles, "Select files", "Pick individual files", "Pick individual files to process");
+
+            // Bottom action buttons
+            var panActions = new Panel { Dock = DockStyle.Bottom, Height = 100, BackColor = Ui.Surface };
+
+            btnStart.Kind = ButtonKind.Primary;
+            btnStart.Radius = 12;
             btnStart.Text = "START EXPORT";
-            btnStart.SetBounds(0, 0, 238, 42);
-            btnStart.BackColor = PrimaryBlue;
-            btnStart.ForeColor = Color.White;
-            btnStart.FlatStyle = FlatStyle.Flat;
-            btnStart.FlatAppearance.BorderSize = 0;
-            btnStart.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnStart.Cursor = Cursors.Hand;
+            btnStart.Font = new Font("Segoe UI Semibold", 11F);
+            btnStart.SetBounds(0, 0, innerW, 50);
             AcceptButton = btnStart;
 
-            btnCancel.Text = "CANCEL";
-            btnCancel.SetBounds(0, 50, 238, 36);
-            btnCancel.BackColor = Color.FromArgb(45, 52, 64);
-            btnCancel.ForeColor = SidebarText;
-            btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.Kind = ButtonKind.Secondary;
+            btnCancel.Text = "Cancel";
+            btnCancel.SetBounds(0, 60, 125, 38);
             btnCancel.Enabled = false;
 
-            btnHelp.Text = "HELP  (F1)";
-            btnHelp.SetBounds(0, 94, 238, 36);
-            btnHelp.BackColor = Color.FromArgb(32, 37, 48);
-            btnHelp.ForeColor = SidebarText;
-            btnHelp.FlatStyle = FlatStyle.Flat;
-            btnHelp.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
-            btnHelp.FlatAppearance.BorderSize = 1;
-            btnHelp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnHelp.Cursor = Cursors.Hand;
+            btnHelp.Kind = ButtonKind.Secondary;
+            btnHelp.Text = "Help  (F1)";
+            btnHelp.SetBounds(134, 60, 125, 38);
 
             panActions.Controls.AddRange(new Control[] { btnStart, btnCancel, btnHelp });
+            tips.SetToolTip(btnStart, "Choose the files or folder and start (Enter)");
+            tips.SetToolTip(btnCancel, "Stop after the current file");
+            tips.SetToolTip(btnHelp, "Open the guide (F1)");
 
-            var spacer3 = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = DarkSidebar };
-            var spacer2 = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = DarkSidebar };
-            var spacer1 = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = DarkSidebar };
-
-            panSidebar.Controls.AddRange(new Control[]
-            {
-                panActions,
-                panSource, spacer3,
-                panNaming, spacer2,
-                panFormat, spacer1,
-                lblHint,
-                lblTitle
-            });
+            panSidebar.Controls.Add(panOptions);
+            panSidebar.Controls.Add(panActions);
 
             // ================= 2. MAIN DASHBOARD =================
             var panMain = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(20),
-                BackColor = Color.White
+                Padding = new Padding(26, 24, 26, 18),
+                BackColor = Ui.Window
             };
 
-            var panCards = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 84,
-                BackColor = Color.White
-            };
+            // Metric cards (equal width, grow with the window)
+            var panCards = new Panel { Dock = DockStyle.Top, Height = 106, Padding = new Padding(0, 0, 0, 16), BackColor = Ui.Window };
+            var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Ui.Window };
+            for (int i = 0; i < 4; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            grid.Controls.Add(CreateMetricCard("Total items", lblValTotal, Ui.Blue, false), 0, 0);
+            grid.Controls.Add(CreateMetricCard("Successful", lblValSuccess, Ui.Green, false), 1, 0);
+            grid.Controls.Add(CreateMetricCard("Skipped", lblValSkipped, Ui.Amber, false), 2, 0);
+            grid.Controls.Add(CreateMetricCard("Failed", lblValFailed, Ui.Red, true), 3, 0);
+            panCards.Controls.Add(grid);
 
-            var cardTotal = CreateMetricCard("Total Items", lblValTotal, PrimaryBlue);
-            cardTotal.Location = new Point(0, 0);
-            var cardOk = CreateMetricCard("Successful", lblValSuccess, SuccessGreen);
-            cardOk.Location = new Point(176, 0);
-            var cardSkip = CreateMetricCard("Skipped", lblValSkipped, SkipAmber);
-            cardSkip.Location = new Point(352, 0);
-            var cardFail = CreateMetricCard("Failed", lblValFailed, DangerRed);
-            cardFail.Location = new Point(528, 0);
-            panCards.Controls.AddRange(new Control[] { cardTotal, cardOk, cardSkip, cardFail });
-
-            var panProgress = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 84,
-                Padding = new Padding(0, 10, 0, 6),
-                BackColor = Color.White
-            };
+            // Progress card
+            var panProgressWrap = new Panel { Dock = DockStyle.Top, Height = 134, Padding = new Padding(0, 0, 0, 16), BackColor = Ui.Window };
+            var cardProgress = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 16, 22, 14) };
 
             lblStage.Text = "Ready. Choose your options and press Start Export.";
-            lblStage.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            lblStage.ForeColor = Color.FromArgb(15, 23, 42);
-            lblStage.SetBounds(0, 8, 700, 22);
-            lblStage.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblStage.Font = new Font("Segoe UI Semibold", 11.5F);
+            lblStage.ForeColor = Ui.Ink;
+            lblStage.Dock = DockStyle.Top;
+            lblStage.Height = 28;
+            lblStage.AutoEllipsis = true;
+            lblStage.UseMnemonic = false;
 
             lblCurrent.Text = "";
-            lblCurrent.ForeColor = Color.FromArgb(71, 85, 105);
-            lblCurrent.SetBounds(0, 32, 700, 20);
+            lblCurrent.Font = new Font("Segoe UI", 9F);
+            lblCurrent.ForeColor = Ui.Muted;
+            lblCurrent.Dock = DockStyle.Top;
+            lblCurrent.Height = 26;
             lblCurrent.AutoEllipsis = true;
-            lblCurrent.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            lblCurrent.UseMnemonic = false;
 
-            var panProgressFrame = new Panel
-            {
-                BackColor = Color.FromArgb(203, 213, 225),
-                Padding = new Padding(1),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
-            };
-            panProgressFrame.SetBounds(0, 56, 700, 20);
-
-            progress.Dock = DockStyle.Fill;
+            progress.Dock = DockStyle.Top;
+            progress.Height = 28;
             progress.Minimum = 0;
             progress.Maximum = 1000;
-            progress.Style = ProgressBarStyle.Continuous;
-            panProgressFrame.Controls.Add(progress);
 
-            panProgress.Controls.AddRange(new Control[] { lblStage, lblCurrent, panProgressFrame });
+            cardProgress.Controls.Add(progress);
+            cardProgress.Controls.Add(lblCurrent);
+            cardProgress.Controls.Add(lblStage);
+            panProgressWrap.Controls.Add(cardProgress);
 
-            var panBottom = new Panel
-            {
-                Dock = DockStyle.Bottom,
-                Height = 44,
-                Padding = new Padding(0, 10, 0, 0),
-                BackColor = Color.White
-            };
-
-            ConfigureBottomButton(btnOpenOutput, "Open Output Folder", 0);
-            ConfigureBottomButton(btnOpenReport, "Open Last Excel Report", 184);
-            ConfigureBottomButton(btnOpenLog, "Open Log", 378);
+            // Footer buttons
+            var panBottom = new Panel { Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(0, 14, 0, 0), BackColor = Ui.Window };
+            ConfigureBottomButton(btnOpenOutput, "Open Output Folder", 0, 176);
+            ConfigureBottomButton(btnOpenReport, "Open Last Excel Report", 186, 196);
+            ConfigureBottomButton(btnOpenLog, "Open Log", 392, 120);
             btnOpenOutput.Visible = btnOpenReport.Visible = false;
             panBottom.Controls.AddRange(new Control[] { btnOpenOutput, btnOpenReport, btnOpenLog });
 
-            var panLogWrap = new Panel
+            // Activity card
+            var panLogWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 0, 14), BackColor = Ui.Window };
+            var cardLog = new CardPanel { Dock = DockStyle.Fill, Padding = new Padding(8, 52, 8, 12) };
+            var lblLogTitle = new Label
             {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(0, 8, 0, 0),
-                BackColor = Color.White
+                Text = "Activity",
+                Font = new Font("Segoe UI Semibold", 11F),
+                ForeColor = Ui.Ink,
+                BackColor = Ui.Surface,
+                AutoSize = false,
+                UseMnemonic = false
             };
+            lblLogTitle.SetBounds(22, 16, 300, 26);
 
             history.Dock = DockStyle.Fill;
-            history.BackColor = CardBg;
-            history.BorderStyle = BorderStyle.FixedSingle;
-            history.HorizontalScrollbar = true;
-            history.IntegralHeight = false;
-            history.Font = new Font("Consolas", 9.5F);
-            panLogWrap.Controls.Add(history);
+            history.Font = new Font("Segoe UI", 9.5F);
+            history.Visible = false;
 
-            panMain.Controls.AddRange(new Control[] { panLogWrap, panBottom, panProgress, panCards });
+            lblEmpty.Text = "Nothing here yet. Results appear as soon as an export starts.";
+            lblEmpty.Dock = DockStyle.Fill;
+            lblEmpty.TextAlign = ContentAlignment.MiddleCenter;
+            lblEmpty.Font = new Font("Segoe UI", 9.5F);
+            lblEmpty.ForeColor = Ui.Faint;
+            lblEmpty.UseMnemonic = false;
+
+            cardLog.Controls.Add(history);
+            cardLog.Controls.Add(lblEmpty);
+            cardLog.Controls.Add(lblLogTitle);
+            panLogWrap.Controls.Add(cardLog);
+
+            panMain.Controls.AddRange(new Control[] { panLogWrap, panBottom, panProgressWrap, panCards });
 
             Controls.Add(panMain);
             Controls.Add(panSidebar);
 
-            void SyncProgressWidth()
-            {
-                int w = Math.Max(100, panProgress.ClientSize.Width);
-                panProgressFrame.Width = w;
-                lblStage.Width = w;
-                lblCurrent.Width = w;
-            }
-
-            Shown += (s, e) => SyncProgressWidth();
-            Resize += (s, e) => SyncProgressWidth();
             btnStart.Click += (s, e) => StartRun();
             btnCancel.Click += (s, e) => RequestCancel();
             btnHelp.Click += (s, e) => ShowHelp();
@@ -315,6 +311,24 @@ namespace NianExport
             btnOpenOutput.Click += (s, e) => OpenPath(lastOutputFolder);
             btnOpenReport.Click += (s, e) => OpenPath(lastReport);
             FormClosing += OnFormClosing;
+        }
+
+        private void AddHistory(string line)
+        {
+            if (history.Items.Count == 0)
+            {
+                lblEmpty.Visible = false;
+                history.Visible = true;
+            }
+            history.Items.Add(line);
+            history.ScrollToEnd();
+        }
+
+        private void ClearHistory()
+        {
+            history.Items.Clear();
+            history.Visible = false;
+            lblEmpty.Visible = true;
         }
 
         /// <summary>Opens the Help window (one instance). It is not modal, so it can stay open during an export.</summary>
@@ -356,66 +370,40 @@ namespace NianExport
             }
         }
 
-        private Panel CreateGroupPanel(int height)
+        private Control CreateMetricCard(string title, MetricLabel valLabel, Color accent, bool last)
         {
-            return new Panel
+            var card = new CardPanel
             {
-                Dock = DockStyle.Top,
-                Height = height,
-                BackColor = Color.FromArgb(32, 37, 48),
-                Padding = new Padding(6)
+                Dock = DockStyle.Fill,
+                Accent = accent,
+                Margin = new Padding(0, 0, last ? 0 : 14, 0)
             };
-        }
-
-        private void AddGroupTitle(Panel parent, string text)
-        {
-            var lbl = new Label
-            {
-                Text = text,
-                ForeColor = Color.FromArgb(148, 163, 184),
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold)
-            };
-            lbl.SetBounds(8, 5, 220, 15);
-            parent.Controls.Add(lbl);
-        }
-
-        private Panel CreateMetricCard(string title, Label valLabel, Color accent)
-        {
-            var card = new Panel
-            {
-                Size = new Size(168, 78),
-                BackColor = CardBg
-            };
-
-            var bar = new Panel { Dock = DockStyle.Left, Width = 5, BackColor = accent };
             var lblT = new Label
             {
                 Text = title,
-                ForeColor = Color.FromArgb(100, 116, 139),
-                Location = new Point(14, 10),
+                ForeColor = Ui.Muted,
+                BackColor = Ui.Surface,
+                Location = new Point(30, 18),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 8.5F)
+                UseMnemonic = false,
+                Font = new Font("Segoe UI", 9F)
             };
             valLabel.Text = "0";
-            valLabel.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            valLabel.ForeColor = Color.FromArgb(15, 23, 42);
-            valLabel.Location = new Point(12, 32);
+            valLabel.Accent = accent;
+            valLabel.Font = new Font("Segoe UI Semibold", 22F);
+            valLabel.BackColor = Ui.Surface;
+            valLabel.Location = new Point(28, 40);
             valLabel.AutoSize = true;
-
-            card.Controls.AddRange(new Control[] { bar, lblT, valLabel });
+            card.Controls.AddRange(new Control[] { lblT, valLabel });
             return card;
         }
 
-        private void ConfigureBottomButton(Button btn, string text, int left)
+        private void ConfigureBottomButton(ModernButton btn, string text, int left, int width)
         {
+            btn.Kind = ButtonKind.Secondary;
             btn.Text = text;
-            btn.SetBounds(left, 2, 174, 32);
-            btn.FlatStyle = FlatStyle.Flat;
-            btn.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btn.BackColor = Color.White;
-            btn.ForeColor = Color.FromArgb(30, 41, 59);
-            btn.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btn.Cursor = Cursors.Hand;
+            btn.Font = new Font("Segoe UI Semibold", 9F);
+            btn.SetBounds(left, 14, width, 36);
         }
 
         // ------------------------------------------------------------------ start / input
@@ -445,7 +433,7 @@ namespace NianExport
             cancelRequested = false;
             skippedCount = 0;
             SetEditing(false);
-            history.Items.Clear();
+            ClearHistory();
             btnOpenOutput.Visible = btnOpenReport.Visible = false;
             lastOutputFolder = lastReport = "";
             lblValTotal.Text = lblValSuccess.Text = lblValSkipped.Text = lblValFailed.Text = "0";
@@ -577,7 +565,7 @@ namespace NianExport
             if (fatal.Length > 0)
             {
                 lblStage.Text = "Stopped: " + fatal.Split('\n')[0].Trim();
-                history.Items.Add("[" + DateTime.Now.ToString("HH:mm:ss") + "] INTERRUPTED | " + currentPath + " | " + fatal.Split('\n')[0].Trim());
+                AddHistory("[" + DateTime.Now.ToString("HH:mm:ss") + "] INTERRUPTED | " + currentPath + " | " + fatal.Split('\n')[0].Trim());
             }
             else
             {
@@ -614,7 +602,7 @@ namespace NianExport
             lblValFailed.Text = "0";
             lblStage.Text = title;
             progress.Value = 0;
-            history.Items.Add("---- " + title + " (" + stageTotal + ") ----");
+            AddHistory("---- " + title + " (" + stageTotal + ") ----");
         });
 
         public void BeginItem(string path, int ok, int failed) => UI(() =>
@@ -647,8 +635,7 @@ namespace NianExport
             previousFailed = failed;
             lblValSuccess.Text = ok.ToString();
             lblValFailed.Text = failed.ToString();
-            history.Items.Add("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + result + " | " + currentPath);
-            history.TopIndex = Math.Max(0, history.Items.Count - 1);
+            AddHistory("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + result + " | " + currentPath);
 
             if (stageTotal > 0)
             {
@@ -738,7 +725,8 @@ namespace NianExport
             foreach (Control c in new Control[] { chkDwg, chkPdf, optSample, optProduction, optFolder, optFiles, btnStart })
                 c.Enabled = enabled;
             btnCancel.Enabled = !enabled;
-            btnStart.BackColor = enabled ? PrimaryBlue : Color.FromArgb(100, 116, 139);
+            btnStart.Text = enabled ? "START EXPORT" : "EXPORTING...";
+            progress.Busy = !enabled;
             UseWaitCursor = false;
         }
 

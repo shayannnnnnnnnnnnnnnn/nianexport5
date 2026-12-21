@@ -234,6 +234,24 @@ internal static class IntegrationTests
             Check(File.Exists(Path.Combine(pdfProduction, "NR200 - R02.pdf")), "Production PDF of a Part without Sheet-Metal -> directly in the Production folder");
             Check(!Directory.Exists(Path.Combine(pdfProduction, "Others")), "Production PDF: no Others folder");
 
+            Console.WriteLine("PDF / Sample / names that differ only by a hyphen (a, a-, a--, -a)");
+            string hyphenSrc = Path.Combine(root, "hyphen");
+            Directory.CreateDirectory(hyphenSrc);
+            string[] hyphenNames = { "H1", "H1-", "H1--", "-H1" };
+            foreach (string hyphenName in hyphenNames)
+            {
+                string hPart = Path.Combine(hyphenSrc, hyphenName + ".sldprt");
+                string hDrawing = Path.Combine(hyphenSrc, hyphenName + ".slddrw");
+                File.WriteAllText(hPart, "part " + hyphenName);
+                File.WriteAllText(hDrawing, "drawing " + hyphenName);
+                app.Db[hPart] = new DocDef();
+                app.Db[hDrawing] = new DocDef { ReferencedModel = hPart };
+            }
+            Run(app, new RunRequest { Pdf = true, Method = NamingMethod.Sample, Source = SourceMode.Folder, Folder = hyphenSrc }, true, out _);
+            string hyphenOut = Path.Combine(hyphenSrc, "PDFs", "Sample", "Layout");
+            foreach (string hyphenName in hyphenNames)
+                Check(File.Exists(Path.Combine(hyphenOut, hyphenName + ".pdf")), "Sample PDF keeps the hyphen of the name: " + hyphenName);
+
             Console.WriteLine("A document opened by someone else is never closed");
             string userDoc = Path.Combine(root, "UserWork.sldprt");
             File.WriteAllText(userDoc, "user");

@@ -13,12 +13,12 @@ namespace NianExport
     internal sealed class HelpForm : Form
     {
         private static readonly Color TextColor = Color.FromArgb(15, 23, 42);
-        private static readonly Color HeadingColor = Color.FromArgb(15, 98, 254);
+        private static readonly Color HeadingColor = Ui.Blue;
         private static readonly Color MutedColor = Color.FromArgb(71, 85, 105);
         private static readonly Color NoteColor = Color.FromArgb(180, 83, 9);
 
         private readonly FlowLayoutPanel flow = new FlowLayoutPanel();
-        private readonly Button btnClose = new Button();
+        private readonly ModernButton btnClose = new ModernButton();
         private readonly Image picture;
 
         public HelpForm(Image mainWindowPicture)
@@ -36,13 +36,11 @@ namespace NianExport
             Icon = AppIcon.Load();
             ShowInTaskbar = false;
 
-            var panBottom = new Panel { Dock = DockStyle.Bottom, Height = 52, BackColor = Color.FromArgb(244, 246, 249) };
+            var panBottom = new Panel { Dock = DockStyle.Bottom, Height = 54, BackColor = Ui.Window };
             btnClose.Text = "Close";
-            btnClose.SetBounds(0, 10, 110, 32);
+            btnClose.Kind = ButtonKind.Primary;
+            btnClose.SetBounds(0, 8, 110, 38);
             btnClose.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnClose.FlatStyle = FlatStyle.Flat;
-            btnClose.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnClose.BackColor = Color.White;
             btnClose.Click += (s, e) => Close();
             panBottom.Controls.Add(btnClose);
             panBottom.Resize += (s, e) => btnClose.Left = panBottom.ClientSize.Width - btnClose.Width - 16;
@@ -93,17 +91,17 @@ namespace NianExport
                     "SOLIDWORKS خود شما هیچ‌وقت لمس، مخفی یا بسته نمی‌شود.");
 
             AddHeading("پیش‌نیازها");
-            AddText("• Windows 10 یا 11 (64 بیتی)");
-            AddText("• SOLIDWORKS 2018 یا جدیدتر، نصب‌شده و دارای لایسنس");
-            AddText("• چاپگر «Microsoft Print To PDF» (برای خروجی PDF)");
-            AddText("• نصب Microsoft Excel لازم نیست. فایل‌های xlsx مستقیماً ساخته می‌شوند.");
+            AddText("Windows 10 یا 11 (64 بیتی)");
+            AddText("SOLIDWORKS 2018 یا جدیدتر، نصب‌شده و دارای لایسنس");
+            AddText("چاپگر «Microsoft Print To PDF» (برای خروجی PDF)");
+            AddText("نصب Microsoft Excel لازم نیست. فایل‌های xlsx مستقیماً ساخته می‌شوند.");
 
             AddHeading("قوانین نام‌گذاری Sample");
             AddText("فایل خروجی برای DWG و PDF یکسان و بر اساس روتین زیر نام‌گذاری می‌شود:");
-            AddText("• ضخامت", gap: 0);
-            AddText("• جنس", gap: 0);
-            AddText("• نام فایل", gap: 0);
-            AddText("• وزن");
+            AddText("ضخامت", gap: 0);
+            AddText("جنس", gap: 0);
+            AddText("نام فایل", gap: 0);
+            AddText("وزن");
             AddText("در این روش خروجی قطعات Sheet Metal، در پوشه‌های جداگانه بر اساس ضخامت ورق استفاده‌شده و خروجی نقشه‌های مونتاژی در پوشه‌ای به نام Layout ذخیره خواهد شد. " +
                     "فایل‌هایی که دارای مشخصات کامل و مورد نیاز برنامه نباشند به پوشه‌ای به نام Others منتقل خواهند شد.");
 

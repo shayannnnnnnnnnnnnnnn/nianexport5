@@ -51,6 +51,10 @@ static class T
             True(!Naming.IsPlaceholder(p), "real value: " + p);
         Eq("[1.5]   [آهن گالوانیزه]   P1   [2]", Naming.PdfSampleStem("1.5", "آهن گالوانیزه", "P1", "2"), "pdf sample persian");
         Eq("P1", Naming.PdfSampleStem("", "", "P1", ""), "pdf sample only name");
+        Eq("a-", Naming.PdfSampleStem("", "", "a-", ""), "sample keeps trailing hyphen");
+        Eq("-a", Naming.PdfSampleStem("", "", "-a", ""), "sample keeps leading hyphen");
+        Eq("a--b", Naming.PdfSampleStem("", "", "a--b", ""), "sample keeps double hyphen");
+        Eq("Unnamed", Naming.PdfSampleStem("", "", "", ""), "sample empty name");
         Eq("Unnamed", Naming.CleanFileStem("---"), "clean");
         Eq("a-b", Naming.CleanFileStem("-a--b-"), "clean2");
         True(Naming.IsProductionIdentifier(" NR1234567 ", "NR"), "NR ok");
