@@ -105,7 +105,7 @@ namespace NianExport
             lblBrand.SetBounds(52, 1, 205, 26);
             var lblBrandSub = new Label
             {
-                Text = "SOLIDWORKS DWG & PDF exporter",
+                Text = "SOLIDWORKS DWG & PDF • Version 8",
                 Font = new Font("Segoe UI", 8.25F),
                 ForeColor = Ui.Muted,
                 BackColor = Ui.Surface,
