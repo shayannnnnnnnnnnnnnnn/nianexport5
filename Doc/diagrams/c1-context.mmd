@@ -1,0 +1,26 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'15px','primaryColor':'#dbeafe','lineColor':'#64748b'}}}%%
+flowchart LR
+  user(["<b>Design / Production Engineer</b><br/><i>[Person]</i><br/>Exports drawings of sheet-metal parts"])
+  subgraph boundary [" "]
+    nian["<b>Nian Export</b><br/><i>[Software System]</i><br/>Batch export of DWG, PDF and<br/>Excel reports from SOLIDWORKS files"]
+  end
+  sw["<b>SOLIDWORKS</b><br/><i>[External System]</i><br/>CAD application, driven through COM"]
+  files[("<b>Windows file system</b><br/><i>[External System]</i><br/>.SLDDRW / .SLDPRT input,<br/>DWG / PDF / XLSX output")]
+  printer["<b>Microsoft Print To PDF</b><br/><i>[External System]</i><br/>Windows virtual PDF printer"]
+  autocad["<b>AutoCAD 2007 and later</b><br/><i>[External System]</i><br/>Opens the DWG files"]
+  github["<b>GitHub Actions</b><br/><i>[External System]</i><br/>Builds the EXE from source"]
+
+  user -- "chooses folder or files, naming method,<br/>starts the export" --> nian
+  nian -- "opens documents, reads properties,<br/>saves DWG, prints PDF [COM]" --> sw
+  nian -- "reads and writes files, history,<br/>reports" --> files
+  nian -- "PrintOut4 [Windows printing]" --> printer
+  user -. "uses the DWG files" .-> autocad
+  github -. "builds single-file EXE" .-> nian
+
+  classDef person fill:#1e3a8a,stroke:#1e3a8a,color:#fff
+  classDef system fill:#2563eb,stroke:#1d4ed8,color:#fff
+  classDef ext fill:#94a3b8,stroke:#64748b,color:#0f172a
+  class user person
+  class nian system
+  class sw,files,printer,autocad,github ext
+  style boundary fill:none,stroke:none

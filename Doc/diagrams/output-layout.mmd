@@ -1,0 +1,20 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'14px','lineColor':'#64748b'}}}%%
+flowchart LR
+  root["Selected folder<br/>(*.SLDDRW)"] --> dwg["DWG/"]
+  root --> pdfs["PDFs/"]
+  dwg --> ds["Sample/"]
+  dwg --> dp["Production/"]
+  pdfs --> ps["Sample/"]
+  pdfs --> pp["Production/"]
+  ds --> th["Th=&lt;thickness&gt;/<br/>sheet-metal parts"]
+  ds --> lay["Layout/<br/>no valid thickness<br/>or Drawing without Part"]
+  ds --> oth["Others/<br/>Part without sheet metal"]
+  ds --> xl["Excel Reports/<br/>Detailed Reports/*.xlsx"]
+  ds --> hist["_Nian_*_ExportHistory.tsv"]
+  dp --> pfiles["&lt;Doc Number&gt; - &lt;Revision&gt;.dwg"]
+  dp --> poth["Others/ (DWG only)"]
+  pp --> ppf["&lt;Doc Number&gt; - &lt;Revision&gt;.pdf<br/>(PDF: no Others folder)"]
+  classDef f fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef o fill:#fef3c7,stroke:#d97706,color:#0f172a
+  class root,dwg,pdfs,ds,dp,ps,pp f
+  class th,lay,oth,xl,hist,pfiles,poth,ppf o

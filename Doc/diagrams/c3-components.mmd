@@ -1,0 +1,55 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'15px','lineColor':'#475569'}}}%%
+flowchart TB
+  subgraph UI ["1  Presentation  (UI thread)"]
+    main["<b>MainForm</b><br/>options, progress, log,<br/>starts worker thread"]
+    help["<b>HelpForm</b><br/>help text + screenshot"]
+    kit["<b>UiKit</b><br/>Modern controls,<br/>ActivityLog"]
+    icon["<b>AppIcon</b><br/>embedded ICO"]
+  end
+  subgraph APP ["2  Application  (worker thread)"]
+    dwg["<b>DwgExporter</b><br/>Drawing to Part to DWG R2007"]
+    pdf["<b>PdfExporter</b><br/>Drawing to PDF + page check"]
+    reports["<b>Reports</b><br/>Excel via ClosedXML"]
+    verg["<b>DwgVersionGuard</b><br/>set R2007, restore"]
+    model["<b>RunModel</b><br/>RunRequest, StageResult,<br/>IRunMonitor, SessionProvider"]
+  end
+  subgraph DOM ["3  Domain rules"]
+    naming["<b>Naming</b><br/>thickness, stems, folders"]
+    sample["<b>SampleData</b><br/>Part, sheet metal?,<br/>thickness, material, weight"]
+    hist["<b>ExportHistory</b><br/>PartsSnapshots"]
+    safe["<b>SafeReplace</b><br/>temp to output, retry"]
+  end
+  subgraph INT ["4  SOLIDWORKS integration"]
+    sess["<b>SwSession</b><br/>own hidden SOLIDWORKS"]
+    com["<b>Com / MessageFilter</b><br/>late-bound calls, retry"]
+    guard["<b>WindowGuard</b><br/>hides OUR dialogs only"]
+    tlc["<b>TypeLibConstants</b>"]
+  end
+  subgraph INFRA ["5  Infrastructure"]
+    prog["<b>Program</b><br/>single instance, crash report"]
+    settings["<b>Settings</b><br/>registry"]
+    logger["<b>Logger</b><br/>log files"]
+    shortcut["<b>DesktopShortcut</b><br/>Shell Link API"]
+  end
+
+  prog -- "starts, logs, saves options" --> main
+  main -- "RunRequest" --> dwg
+  main -- "RunRequest" --> pdf
+  dwg -. "IRunMonitor: progress, log, questions" .-> main
+  dwg -- "uses" --> naming
+  pdf -- "uses" --> sample
+  dwg -- "uses" --> hist
+  pdf -- "uses" --> safe
+  dwg -- "SessionProvider" --> sess
+  sample -- "late-bound calls" --> com
+  sess --> com
+  sess --> guard
+  sess --> tlc
+
+  classDef c fill:#3b82f6,stroke:#1d4ed8,color:#fff
+  class main,help,kit,icon,model,dwg,pdf,reports,verg,naming,sample,hist,safe,sess,com,guard,tlc,settings,logger,shortcut,prog c
+  style UI fill:#eff6ff,stroke:#93c5fd
+  style APP fill:#f0fdf4,stroke:#86efac
+  style DOM fill:#fffbeb,stroke:#fcd34d
+  style INT fill:#fdf2f8,stroke:#f9a8d4
+  style INFRA fill:#f1f5f9,stroke:#cbd5e1

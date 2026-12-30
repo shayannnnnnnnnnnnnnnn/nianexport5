@@ -1,0 +1,102 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'14px','lineColor':'#64748b'}}}%%
+classDiagram
+  direction LR
+  class RunRequest {
+    +bool Dwg
+    +bool Pdf
+    +NamingMethod Method
+    +SourceMode Source
+    +string Folder
+    +List~string~ Files
+  }
+  class StageResult {
+    +string Message
+    +bool Cancelled
+    +string ReportPath
+    +int Created
+    +int Failed
+    +Summarize(title, kind, rows, created, failed, toLayout)
+  }
+  class IRunMonitor {
+    <<interface>>
+    +AskRetry(message) bool
+  }
+  class SessionProvider {
+    +SwSession Restart()
+    +string Notice
+  }
+  class SwSession {
+    +Attach(app, log)$ SwSession
+    +OpenDocument(path, kind) object
+    +GetOrOpen(path) object
+    +CloseOwnedDocuments()
+    +Abandon()
+    +IsConnectionLost(ex)$ bool
+  }
+  class DwgExporter {
+    +Run() StageResult
+    +CleanStagingFolder()$
+  }
+  class PdfExporter {
+    +Run() StageResult
+    +CleanPrintFolder()$
+    -DrawingSheetCount(model)$ int
+    -PdfPageCount(path)$ int
+  }
+  class DwgVersionGuard {
+    +Apply(sw)
+    +Restore(sw)
+  }
+  class Naming {
+    <<static>>
+    +PdfSampleStem()
+    +CleanFileStem()
+    +NormalizeThicknessDwg()
+    +NormalizeThicknessPdf()
+    +FilesInFolder()
+  }
+  class SampleData {
+    <<static>>
+    +HasSheetMetal(model) bool
+    +SheetMetalThicknessMM(model) string
+  }
+  class ExportHistory
+  class PartsSnapshots
+  class Reports {
+    <<static>>
+    +CreateDetailedReport()
+  }
+  class Com {
+    <<static>>
+    +Call(target, name, args)
+    +CallRef(target, name, args)
+  }
+  class MainForm {
+    -StartRun()
+    -Worker(request)
+  }
+  MainForm ..|> IRunMonitor
+  MainForm --> RunRequest : builds
+  MainForm --> DwgExporter : runs 1st
+  MainForm --> PdfExporter : runs 2nd
+  MainForm --> SessionProvider : owns
+  DwgExporter --> StageResult
+  PdfExporter --> StageResult
+  DwgExporter --> IRunMonitor
+  PdfExporter --> IRunMonitor
+  DwgExporter --> SessionProvider
+  PdfExporter --> SessionProvider
+  SessionProvider --> SwSession
+  DwgExporter --> DwgVersionGuard
+  DwgExporter --> ExportHistory
+  PdfExporter --> ExportHistory
+  DwgExporter --> PartsSnapshots
+  PdfExporter --> PartsSnapshots
+  DwgExporter --> Naming
+  PdfExporter --> Naming
+  DwgExporter --> SampleData
+  PdfExporter --> SampleData
+  DwgExporter --> Reports
+  PdfExporter --> Reports
+  SwSession --> Com
+  SampleData --> Com

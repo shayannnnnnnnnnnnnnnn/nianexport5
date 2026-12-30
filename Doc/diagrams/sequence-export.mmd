@@ -1,0 +1,44 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'14px','actorBkg':'#dbeafe','actorBorder':'#2563eb','signalColor':'#475569'}}}%%
+sequenceDiagram
+  autonumber
+  actor U as Engineer
+  participant M as MainForm (UI thread)
+  participant W as Worker thread
+  participant D as DwgExporter
+  participant P as PdfExporter
+  participant S as SwSession
+  participant SW as SOLIDWORKS (hidden)
+  participant F as File system
+
+  U->>M: choose DWG/PDF, naming, folder/files, press START
+  M->>M: validate, build RunRequest, save options (registry)
+  M->>W: start thread (STA), MessageFilter.Register
+  W->>S: SessionProvider creates SwSession
+  S->>SW: start own hidden instance (COM / ROT)
+  opt DWG selected
+    W->>D: Run()
+    D->>S: Apply DwgVersionGuard (R2007)
+    loop each Drawing
+      D->>SW: open Drawing, find referenced Part
+      D->>SW: read thickness, material, weight, sheet metal?
+      D->>SW: SaveAs DWG (temp folder)
+      D->>F: SafeReplace to DWG/Sample or Production
+      D-->>M: progress + log line
+    end
+    D->>S: Restore previous DWG setting
+    D->>F: Excel report + history .tsv
+  end
+  opt PDF selected and not cancelled
+    W->>P: Run()
+    loop each Drawing
+      P->>SW: open Drawing, count sheets
+      P->>SW: PrintOut4 (Microsoft Print To PDF)
+      P->>P: count PDF pages, retry if fewer than sheets
+      P->>F: SafeReplace to PDFs/Sample or Production
+      P-->>M: progress + log line
+    end
+    P->>F: Excel report + history .tsv
+  end
+  W->>S: close owned documents, ExitApp
+  W-->>M: StageResults (summary, report path)
+  M-->>U: summary, Open Output / Report / Log buttons

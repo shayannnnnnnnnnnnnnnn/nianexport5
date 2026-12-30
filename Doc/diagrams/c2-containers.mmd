@@ -1,0 +1,36 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'15px','lineColor':'#64748b'}}}%%
+flowchart TB
+  user(["<b>Engineer</b><br/><i>[Person]</i>"])
+  subgraph pc ["Windows PC"]
+    subgraph exe ["Nian Export (single-file EXE, .NET 8 self-contained)"]
+      ui["<b>WinForms UI</b><br/><i>[Container: UI thread]</i><br/>MainForm, HelpForm, UiKit"]
+      worker["<b>Export Engine</b><br/><i>[Container: worker thread, STA]</i><br/>DwgExporter, PdfExporter,<br/>naming rules, reports"]
+    end
+    swhidden["<b>Hidden SOLIDWORKS instance</b><br/><i>[Container: separate process]</i><br/>started and closed by Nian Export;<br/>the user's own SOLIDWORKS is never touched"]
+    reg[("<b>Registry (HKCU)</b><br/>options and last folders")]
+    logs[("<b>Log folder</b><br/>%LocalAppData%\NianExport\Logs")]
+    temp[("<b>Temp work folders</b><br/>%TEMP%\NianExport\Dwg, Print")]
+    out[("<b>Output folders</b><br/>DWG, PDFs, Excel Reports,<br/>history .tsv files")]
+    pdfprn["<b>Microsoft Print To PDF</b><br/><i>[Windows printer]</i>"]
+    desk[("<b>Desktop shortcut</b><br/>Nian Export.lnk")]
+  end
+  user --> ui
+  ui -- "RunRequest, IRunMonitor callbacks<br/>(progress, log, questions)" --> worker
+  worker -- "COM late binding (IDispatch)" --> swhidden
+  swhidden -- "SaveAs DWG R2007" --> temp
+  swhidden -- "PrintOut4" --> pdfprn
+  pdfprn --> temp
+  worker -- "moves finished files" --> out
+  worker -- "ClosedXML reports" --> out
+  ui --> reg
+  ui --> logs
+  ui -- "creates / updates on start" --> desk
+
+  classDef person fill:#1e3a8a,stroke:#1e3a8a,color:#fff
+  classDef cont fill:#3b82f6,stroke:#1d4ed8,color:#fff
+  classDef ext fill:#94a3b8,stroke:#64748b,color:#0f172a
+  classDef store fill:#e2e8f0,stroke:#94a3b8,color:#0f172a
+  class user person
+  class ui,worker cont
+  class swhidden,pdfprn ext
+  class reg,logs,temp,out,desk store

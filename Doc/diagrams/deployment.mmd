@@ -1,0 +1,17 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Segoe UI, Arial','fontSize':'14px','lineColor':'#64748b'}}}%%
+flowchart LR
+  subgraph dev ["Build (no local .NET needed)"]
+    dev1(["Developer"]) -- "upload source (git push / web upload)" --> repo["GitHub repository<br/>source/src, tests, workflow"]
+    repo -- "push to main or Run workflow" --> ga["GitHub Actions<br/>windows-latest<br/>.NET 8 SDK"]
+    ga -- "dotnet publish<br/>win-x64, self-contained,<br/>single file" --> art["Artifact<br/>NianExport_v2.2<br/>NianExport.exe + README_FA.txt"]
+  end
+  subgraph target ["Target Windows PC"]
+    art -- "download and unzip" --> exe["NianExport.exe"]
+    exe --> lnk["Desktop shortcut<br/>(created on first start)"]
+    exe --> sw["SOLIDWORKS installed<br/>(SldWorks.Application COM)"]
+    exe --> prn["Microsoft Print To PDF<br/>(Windows feature)"]
+  end
+  classDef a fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef b fill:#fef3c7,stroke:#d97706,color:#0f172a
+  class repo,ga,art a
+  class exe,lnk,sw,prn b
